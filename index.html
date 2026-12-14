@@ -156,6 +156,44 @@ footer{top:auto;bottom:4.9%;justify-content:space-between}
 #hint{white-space:nowrap}
 @media(max-width:780px){#hint{display:none}}
 @media(prefers-reduced-motion:reduce){#result .recap{animation:none}}
+
+/* 触屏手机：左下转向、右下踏板、顶部暂停；桌面不显示 */
+#touch{display:none}
+#overlay{z-index:20}
+@media (pointer:coarse),(max-width:900px){:root{font-size:clamp(9px,2.1vh,12px)}}
+body.touch #touch{display:block}
+#touch{position:absolute;inset:0;z-index:6;pointer-events:none;touch-action:none;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#touch .tbtn{pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;display:grid;place-items:center;padding:0;border-radius:50%;border:2px solid #ffffff66;background:#08101ac9;color:#f8fbff;font:800 17px/1 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.02em;box-shadow:0 6px 18px #0009,inset 0 1px 0 #ffffff33;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:background-color .08s,color .08s,transform .08s,border-color .08s}
+#touch .tbtn:hover{color:inherit}
+#touch .tbtn:active,#touch .tbtn.on{background:var(--gold);color:#08101b;border-color:#fff;transform:scale(.96)}
+#touch .tbtn.on{box-shadow:0 0 0 3px #ffcf2544,0 6px 18px #0009}
+#touch .steer{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:10px}
+#touch .steer .tbtn{width:64px;height:64px;font-size:23px}
+#touch .pedals{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:58px 76px;grid-template-rows:50px 76px;gap:8px;align-items:end}
+#touch .pedals .nitro{grid-area:1/1;width:58px;height:50px;font-size:14px;color:var(--ice);border-color:#78edffaa;border-radius:16px}
+#touch .pedals .hand{grid-area:1/2;width:58px;height:50px;font-size:14px;border-radius:16px;justify-self:end}
+#touch .pedals .brake{grid-area:2/1;width:58px;height:58px;font-size:15px;color:#ffb3bb;border-color:#ff8a96aa}
+#touch .pedals .gas{grid-area:2/2;width:76px;height:76px;font-size:18px;color:#ffe27a;border-color:#ffcf25cc;background:#102033e0}
+#touch .pedals .gas.on,#touch .pedals .gas:active{background:var(--gold);color:#08101b}
+#touch .pedals .nitro.on,#touch .pedals .nitro:active{background:var(--ice);color:#08101b}
+#touch .pause{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);width:46px;height:46px;font-size:12px;border-radius:14px}
+#touch .pause:active{transform:translateX(-50%) scale(.96)}
+body.touch #hud #course,body.touch #hud #hint,body.touch #hud .faceBorder{display:none}
+body.touch #hud .places,body.touch #hud .tele{transform:scale(.84)}
+body.touch #hud .places{transform-origin:top left}
+body.touch #hud .tele{transform-origin:top right}
+body.touch #hud .instrument{left:50%;right:auto;bottom:max(10px,env(safe-area-inset-bottom));width:clamp(108px,15vw,150px);transform:translateX(-50%) skew(-7deg);padding:5px 10px 6px;text-align:center;background:#04101ac9;border-right:0;border-bottom:2px solid #fff;text-shadow:0 2px 4px #05101eab}
+body.touch #hud .instrument #tach{display:none}
+body.touch #hud .instrument .dial{justify-content:center;gap:6px;margin:0}
+body.touch #hud .instrument #speed{font-size:clamp(20px,5.4vh,30px)}
+body.touch #hud .instrument .dial strong{width:22px;margin-left:4px;font-size:12px;line-height:18px}
+body.touch #hud .instrument .dial span{font-size:9px;margin-top:0}
+body.touch #hud .instrument .boostBar{font-size:10px;gap:4px}
+body.touch #hud .instrument #energy{height:4px}
+body.touch #hud .instrument #statusFx{bottom:102%;font-size:10px}
+body.touch #hud #notice{font-size:1rem;padding:.4rem 1.1rem;top:25%}
+body.touch #hud #launch{top:26%}
+@media (orientation:portrait){body.touch #hud .instrument{display:none}}
 </style>
 </head>
 <body>
@@ -208,6 +246,19 @@ footer{top:auto;bottom:4.9%;justify-content:space-between}
   <div id="notice" role="status" aria-live="polite"></div>
   <div id="launch" aria-live="polite"><div id="lamps"><i></i><i></i><i></i><i></i><i></i></div><b>按住 W 加速，灯灭发车</b></div>
   <div id="hint">Shift 氮气　　空格 手刹　　C 切换视角　　Esc 暂停</div>
+  <div id="touch" aria-label="触屏控制">
+    <div class="steer">
+      <button type="button" class="tbtn" data-touch="left" aria-label="左转">◀</button>
+      <button type="button" class="tbtn" data-touch="right" aria-label="右转">▶</button>
+    </div>
+    <div class="pedals">
+      <button type="button" class="tbtn nitro" data-touch="boost" aria-label="氮气">氮气</button>
+      <button type="button" class="tbtn hand" data-touch="hand" aria-label="手刹">手刹</button>
+      <button type="button" class="tbtn brake" data-touch="brake" aria-label="刹车">刹车</button>
+      <button type="button" class="tbtn gas" data-touch="gas" aria-label="油门">油门</button>
+    </div>
+    <button type="button" class="tbtn pause" data-do="pause" aria-label="暂停">暂停</button>
+  </div>
 </section>
 <section id="result" class="screen" hidden>
   <div class="recap">
@@ -1144,6 +1195,10 @@ class Game{
     this.race=new Race(this.settings.level,renderer.road)
     this.down=new Set()
     this.keys={}
+    this.touch={}
+    this.touchMode=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0||'ontouchstart' in window
+    document.body.classList.toggle('touch',this.touchMode)
+    if(this.touchMode){const launch=document.querySelector('#launch b');if(launch)launch.textContent='按住油门，灯灭发车'}
     this.audio=new Sound()
     this.ui=new Dashboard(this)
     this.events()
@@ -1183,6 +1238,15 @@ class Game{
   resetKeys(){
     this.keys={}
     this.down.clear()
+    this.touch={}
+    for(const button of document.querySelectorAll('#touch .on'))button.classList.remove('on')
+  }
+  updateKeys(){
+    const held=[...this.down]
+    for(const action of ['gas','brake','left','right','boost','hand']){
+      this.keys[action]=!!this.touch[action]||held.some(code=>controls[code]===action)
+    }
+    if(this.touch.boost)this.keys.gas=true
   }
   begin(mode){
     this.resetKeys()
@@ -1245,6 +1309,7 @@ class Game{
     document.activeElement?.blur()
     if(name==='start')this.begin('count')
     else if(name==='home')this.begin('menu')
+    else if(name==='pause')this.pause(!this.paused)
     else if(name==='resume'||(name==='close'&&this.panel==='pause'))this.pause(false)
     else if(name==='close')ui.panel(this.paused?'pause':null)
     else if(['settings','how','history'].includes(name))ui.panel(name)
@@ -1281,12 +1346,12 @@ class Game{
         return
       }
       if(!e.repeat)this.audio.unlock()
-      if(e.target.closest('button')&&['Space','Enter'].includes(code))return
+      if(e.target.closest?.('button')&&['Space','Enter'].includes(code))return
       if(code in controls){
         e.preventDefault()
         if(!this.paused&&(this.mode==='count'||this.mode==='race')){
           this.down.add(code)
-          this.keys[controls[code]]=true
+          this.updateKeys()
         }
       }
       if(e.repeat)return
@@ -1307,9 +1372,31 @@ class Game{
     window.addEventListener('keyup',e=>{
       if(e.code in controls){
         this.down.delete(e.code)
-        this.keys[controls[e.code]]=[...this.down].some(code=>controls[code]===controls[e.code])
+        this.updateKeys()
       }
     })
+    for(const button of document.querySelectorAll('#touch [data-touch]')){
+      const action=button.dataset.touch
+      const release=e=>{
+        if(e)e.preventDefault()
+        this.touch[action]=false
+        button.classList.remove('on')
+        this.updateKeys()
+      }
+      button.addEventListener('pointerdown',e=>{
+        e.preventDefault()
+        if(this.paused||!(this.mode==='count'||this.mode==='race'))return
+        try{button.setPointerCapture(e.pointerId)}catch{}
+        this.touch[action]=true
+        button.classList.add('on')
+        this.updateKeys()
+        this.audio.unlock()
+      })
+      button.addEventListener('pointerup',release)
+      button.addEventListener('pointercancel',release)
+      button.addEventListener('lostpointercapture',release)
+      button.addEventListener('contextmenu',e=>e.preventDefault())
+    }
   }
   snapshot(){
     const r=this.race,a=this.audio
