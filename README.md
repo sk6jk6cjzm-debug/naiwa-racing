@@ -4,7 +4,7 @@
 
 [![奶娃在星环赛道入弯，点击进入游戏](preview.png)](https://sk6jk6cjzm-debug.github.io/naiwa-racing/)
 
-驾驶红色 09 号方程式赛车，在 2.639 公里的星环赛道参加白天赛或风暴赛。可选 3、5、8 或 12 圈，最多 24 辆车同场。浏览器需要支持 WebGL 2 和压缩流解码。首次打开约 30 MB，音乐按需加载。设置与成绩保存在当前浏览器。
+默认首曲为完整版《Lose My Mind》，可在右上角歌单切换。驾驶红色 09 号方程式赛车，在 2.639 公里的星环赛道参加白天赛或风暴赛。可选 3、5、8 或 12 圈，最多 24 辆车同场。浏览器需要支持 WebGL 2 和压缩流解码。首次打开约 30 MB，音乐按需加载。设置与成绩保存在当前浏览器。
 
 **手机和平板**　横屏打开上方链接，点击「开始比赛」。左手控制转向，右手按油门、刹车、手刹或氮气。按住氮气会自动给油。顶部可以切换视角、选歌、静音或暂停。左侧的 P 键可预约进站。
 
@@ -29,6 +29,7 @@
 
 - [lanlanyangyang 的奶蛙第九版](https://github.com/lanlanyangyang222/NaiwaFrog_3D_OpenSource)提供角色模型和绑定基础。为游戏调整了角色比例、配色、赛车头盔、表情和驾驶动作。作者可授权的部分采用 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)，详见[原作者说明](MODEL-LICENSE.txt)。
 - [Music by Jason Shaw on Audionautix.com](https://audionautix.com/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。[Big Car Theft、Marauder、Blackfly](https://audionautix.com/free-music/Electronic) 和 [Bustin Loose W Lead、Hard Bounce](https://audionautix.com/free-music/Rock) 保留全曲，转为 AAC 并调整响度。
+- Don Toliver feat. Doja Cat《Lose My Mind》（From F1® The Movie）为用户购买数字单曲后用于本同人网页的个人非商业试听；版权归原方所有，**不代表已取得公开传播授权**。播放条、歌单与设置内已标注版权归原方并附正版收听入口；如权利方有异议，将立即移除该曲。
 - 赛车声采自 Edvvc (Ed Pond) 的 [Ferrari F60 (2009)](https://commons.wikimedia.org/wiki/File:Ferrari_F60_(2009).ogg)，经裁剪、滤波、调速和循环淡化。原录音和改编的音效按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 提供。
 
 原形象及其他第三方权利归各自权利人。相关问题可通过 [Issues](https://github.com/sk6jk6cjzm-debug/naiwa-racing/issues) 联系。
