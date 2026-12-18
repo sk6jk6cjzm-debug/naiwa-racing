@@ -1391,10 +1391,10 @@ body[data-mode=result] #result:not([hidden]) .final-pos-value{animation:filmEnte
         <div class="config-row">
           <span class="config-label">天气</span>
           <div class="seg seg-weather" id="menu-weather" role="radiogroup" aria-label="天气">
-            <button type="button" class="seg-btn" id="menu-weather-day" role="radio" data-do="set-weather" data-value="day" aria-checked="true">
+            <button type="button" class="seg-btn" id="menu-weather-day" role="radio" data-do="set-weather" data-value="day" aria-checked="false">
               <i data-icon="sun"></i><span><b>白天赛</b><small>干地 · 扬尘</small></span>
             </button>
-            <button type="button" class="seg-btn" id="menu-weather-storm" role="radio" data-do="set-weather" data-value="storm" aria-checked="false">
+            <button type="button" class="seg-btn" id="menu-weather-storm" role="radio" data-do="set-weather" data-value="storm" aria-checked="true">
               <i data-icon="storm"></i><span><b>风暴赛</b><small>湿地 · 侧风</small></span>
             </button>
           </div>
@@ -6895,7 +6895,7 @@ class Dashboard{
   function normalizeSettings(saved, legacyRaw) {
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const d = {
-      weather: 'day', laps: 3, difficulty: 1, cars: 12, quality: 1,
+      weather: 'storm', laps: 3, difficulty: 1, cars: 12, quality: 1, defaultsVersion: 2,
       sound: true, music: true, musicVolume: 0.55, cinema: !reduced,
       blur: !reduced, shake: !reduced, rain: 2, coach: true, hint: true, touch: 'auto',
     };
@@ -7087,7 +7087,10 @@ class Dashboard{
 
       // ---- 设置 / 纪录（旧 nw2.prefs 作默认；新存 nw3.*；旧 nw2.* 不写不删） ----
       const legacy = loadJSON('nw2.prefs', null);
-      this.settings = normalizeSettings(loadJSON('nw3-handling.prefs', null), legacy);
+      const savedPrefs = loadJSON('nw3-handling.prefs', null);
+      this.settings = normalizeSettings(savedPrefs, legacy);
+      // 2026-12-18 起默认天气改为风暴赛；旧设置只迁移一次，之后仍尊重用户选择。
+      if (!savedPrefs || savedPrefs.defaultsVersion !== 2) this.settings.weather = 'storm';
       this.prefs = this.settings;
       this.records = normalizeRecords(loadJSON('nw3-handling.records', null));
       this.storageOK = { prefs: true, records: true };
@@ -7132,7 +7135,12 @@ class Dashboard{
 
       // ---- 音频 / LCD ----
       this.audio = typeof Sound !== 'undefined' ? new Sound() : null;
-      if (this.audio?.tracks?.length) this.settings.track ||= this.audio.raceKey;
+      if (this.audio?.tracks?.length) {
+        // 2026-12-18 起默认首曲为《Lose My Mind》；旧设置只迁移一次。
+        if (!savedPrefs || savedPrefs.defaultsVersion !== 2) this.settings.track = 'lose-my-mind';
+        this.settings.track ||= this.audio.raceKey;
+      }
+      if (savedPrefs && savedPrefs.defaultsVersion !== 2) this.savePrefs();
       try {
         this.lcd = typeof LCD !== 'undefined' ? new LCD(640, 360) : null;
       } catch (err) { this.lcd = null; }
@@ -8943,4 +8951,4 @@ class Dashboard{
 </body>
 </html>
 
-<!-- naiwa-web 08976422d88ead0635473d3d7027a91ae0dc8aea8f1dc6faf11d8920e2af9542 -->
+<!-- naiwa-web 03725bbb4943f95db34588b7d3ee9689a41c63dc8b82b756b35ec955ecd417f2 -->
