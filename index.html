@@ -273,6 +273,8 @@ body.pit-open .face-pip,body.show-touch .face-pip{display:none}
 .map-head em{font-style:normal;font-size:9px;letter-spacing:.06em;color:var(--warm);border:1px solid var(--line);padding:1px 6px;background:rgba(7,11,17,.4)}
 #map{display:block;width:100%;height:auto;aspect-ratio:560/440}
 .map-foot{display:flex;align-items:center;gap:10px;padding:4px 3px 0;font-size:8px;letter-spacing:.06em;color:var(--dim);font-family:var(--num)}
+.map-foot .map-view{margin-left:auto;padding:1px 4px;border:0;border-radius:3px;background:none;color:var(--warm);font:inherit;letter-spacing:.06em;white-space:nowrap;cursor:pointer;pointer-events:auto}
+.map-foot .map-view:hover,.map-foot .map-view:focus-visible{background:#ffffff12;color:#fff}
 .map-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#98a3b1;margin-right:3px;vertical-align:0}
 .map-dot.me{background:var(--red-bright);box-shadow:0 0 0 2px rgba(245,240,230,.9)}
 .map-draft{margin-left:auto;font-family:var(--num);letter-spacing:.02em}
@@ -1533,6 +1535,7 @@ body[data-mode=result] #result:not([hidden]) .final-pos-value{animation:filmEnte
         <span><i class="map-dot me" aria-hidden="true"></i>09</span>
         <span><i class="map-dot" aria-hidden="true"></i>对手</span>
         <span class="map-draft" id="mapDraft">尾流 —</span>
+        <button type="button" class="map-view" id="hudView" data-do="view" title="切换视角 (C)">视角 追尾 · C</button>
       </div>
     </div>
   </div>
@@ -6243,6 +6246,7 @@ Object.assign(icons,{
 })
 icons.weather=icons.sun
 const levels=['新手','标准','专家']
+const viewNames=['追尾','高位','座舱']
 const weatherName=w=>w==='storm'?'风暴赛':'白天赛'
 const compound=t=>({dry:'干胎',wet:'雨胎',none:'不换胎'})[t]
 const clockText=t=>{
@@ -6315,10 +6319,10 @@ class Dashboard{
       }
     })
   }
-  toast(msg){
+  toast(msg,ms=1750){
     clearTimeout(this.timer)
     write('toast',msg);show('toast',true)
-    this.timer=setTimeout(()=>show('toast',false),1750)
+    this.timer=setTimeout(()=>show('toast',false),Math.max(900,ms||1750))
   }
   mapPoint(s,x=0){
     const c=nwCenter(s)
@@ -6516,7 +6520,7 @@ class Dashboard{
     const groups=[
       ['画面与特效',['quality','画质',['流畅','自适应','精细']],['rain','雨幕强度',['关闭','轻雨','完整']],['blur','速度模糊'],['shake','碰撞震动']],
       ['声音与车载音乐',['sound','总声音'],['music','车载音乐'],['musicVolume','音乐音量',['0%','25%','50%','75%','100%'],[0,.25,.5,.75,1]]],
-      ['辅助与操控',['coach','教练字幕'],['hint','驾驶提示'],['touch','触屏按钮',['自动','始终开','关闭'],['auto','on','off']]]
+      ['辅助与操控',['coach','教练字幕'],['hint','驾驶提示'],['defaultView','默认视角',['追尾','高位','座舱'],[0,1,2]],['touch','触屏按钮',['自动','始终开','关闭'],['auto','on','off']]]
     ]
     if(this.g.race.handling)groups[0].push(['cinema','入场与冲线动画'])
     return groups.map(([title,...rows])=>'<div class="set-group"><div class="set-group-title">'+title+'</div>'+rows.map(([key,name,opts,vals])=>{
@@ -6696,6 +6700,7 @@ class Dashboard{
     document.body.classList.toggle('trackside',!!this.g.trackside)
     show('dashFull',!inside);show('dashCompact',inside)
     write('hudWeatherText',weatherName(s.weather))
+    write('hudView','视角 '+viewNames[s.view]+' · C')
     write('hudRank',s.rank);write('hudCars',s.carCount)
     write('hudLap',s.lap);write('hudLaps',s.laps)
     const gap=d=>d==null||s.mode==='count'?'—':d.toFixed(2)+' s'
@@ -6847,6 +6852,11 @@ class Dashboard{
   const FAST_STEPS = 240;        // 玩家已冲线/退赛后快进其余车辆
   const VIEWS = ['追尾', '高位', '座舱'];
   const VIEW_LABELS = ['追尾', '高位', '座舱'];
+  const VIEW_TOASTS = [
+    '追尾视角 · 再按 C 切换：高位 → 驾驶舱',
+    '高位视角 · 再按 C 切换：驾驶舱 → 追尾',
+    '驾驶舱视角（第一人称）· 再按 C 切换：追尾 → 高位',
+  ];
   const KEYMAP = {
     KeyW: 'gas', ArrowUp: 'gas',
     KeyS: 'brake', ArrowDown: 'brake',
@@ -6895,7 +6905,7 @@ class Dashboard{
   function normalizeSettings(saved, legacyRaw) {
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const d = {
-      weather: 'storm', laps: 3, difficulty: 1, cars: 12, quality: 1, defaultsVersion: 2,
+      weather: 'storm', laps: 3, difficulty: 1, cars: 12, quality: 1, defaultsVersion: 2, defaultView: 0,
       sound: true, music: true, musicVolume: 0.55, cinema: !reduced,
       blur: !reduced, shake: !reduced, rain: 2, coach: true, hint: true, touch: 'auto',
     };
@@ -6922,6 +6932,7 @@ class Dashboard{
       if (LAPS_ALLOWED.includes(savedObj.laps)) d.laps = savedObj.laps;
       if ([0, 1, 2].includes(savedObj.difficulty)) d.difficulty = savedObj.difficulty;
       if (CARS_ALLOWED.includes(savedObj.cars)) d.cars = savedObj.cars;
+      if ([0, 1, 2].includes(savedObj.defaultView)) d.defaultView = savedObj.defaultView;
       if ([0, 1, 2].includes(savedObj.quality)) d.quality = savedObj.quality;
       for (const k of ['sound', 'music', 'blur', 'shake', 'coach', 'hint']) {
         if (typeof savedObj[k] === 'boolean') d[k] = savedObj[k];
@@ -7275,6 +7286,7 @@ class Dashboard{
       this.outroLeft = 0;
       if (mode === 'count' && this.settings.cinema && race.handling) this.countT = -3.6;
       if (mode === 'menu') this.view = 0;
+      if (mode === 'count' || mode === 'race') this.view = [0, 1, 2].includes(this.settings.defaultView) ? this.settings.defaultView : 0;
       if (this.coachObj && typeof this.coachObj.reset === 'function') {
         try { this.coachObj.reset(); } catch (err) { /* ignore */ }
       }
@@ -8477,7 +8489,19 @@ class Dashboard{
           if (value !== undefined && value !== null && isNum(value)) this.view = ((parseInt(value, 10) % 3) + 3) % 3;
           else this.view = (this.view + 1) % 3;
           this.stale = true;
-          if (ui && typeof ui.toast === 'function') ui.toast('视角：' + VIEWS[this.view]);
+          if (ui && typeof ui.toast === 'function') ui.toast(VIEW_TOASTS[this.view] || ('视角：' + VIEWS[this.view]), 2400);
+          acted = true;
+          break;
+        }
+        case 'defaultView': {
+          let v = value;
+          if (v === undefined || v === null || v === '') v = ((s.defaultView || 0) + 1) % 3;
+          v = parseInt(v, 10);
+          if (![0, 1, 2].includes(v)) break;
+          s.defaultView = v;
+          this.afterSettings(['defaultView']);
+          if (this.mode === 'count' || this.mode === 'race') { this.view = v; this.stale = true; }
+          if (ui && typeof ui.toast === 'function') ui.toast('默认视角：' + VIEWS[v]);
           acted = true;
           break;
         }
@@ -8951,4 +8975,4 @@ class Dashboard{
 </body>
 </html>
 
-<!-- naiwa-web 03725bbb4943f95db34588b7d3ee9689a41c63dc8b82b756b35ec955ecd417f2 -->
+<!-- naiwa-web 07303e8685c6c94208b693c6518083a0880e1b96a46acb12a4cf285a1e4a8373 -->
