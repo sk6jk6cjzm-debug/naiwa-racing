@@ -7263,6 +7263,7 @@ class Dashboard{
       this.acc = 0;
       this.countT = 0;
       this.lights = 0;
+      this._viewHintPending = null;
       this.prev = null;
       this.coachState = null;
       this.coach = null;
@@ -7385,6 +7386,16 @@ class Dashboard{
 
     update(dt) {
       this.updateKeys();
+      // 比赛中提醒可以切换视角（发车后约 1 秒，单场一次；可在“驾驶提示”里关闭）
+      if (this._viewHintPending != null && this.mode === 'race' && !this.paused && !this.panel) {
+        this._viewHintPending -= dt;
+        if (this._viewHintPending <= 0) {
+          this._viewHintPending = null;
+          if (this.settings.hint !== false && this.ui && typeof this.ui.toast === 'function') {
+            this.ui.toast(this.touchMode ? '点右上角视角键切换：追尾 / 高位 / 驾驶舱' : '按 C 切换视角：追尾 / 高位 / 驾驶舱', 3200);
+          }
+        }
+      }
       if (this.mode === 'count') {
         this.countT += dt;
         const n = clamp(Math.floor((this.countT - COUNT_START) / COUNT_STEP) + 1, 0, COUNT_LIGHTS);
@@ -7400,6 +7411,7 @@ class Dashboard{
           this.acc = left;
           this.prev = null;
           this.autoPaused = null;
+          this._viewHintPending = 0.9;
           if (this.audio) { try { this.audio.go(); } catch (err) { /* ignore */ } }
           this.stale = true;
           this.stepRace();
@@ -8975,4 +8987,4 @@ class Dashboard{
 </body>
 </html>
 
-<!-- naiwa-web 07303e8685c6c94208b693c6518083a0880e1b96a46acb12a4cf285a1e4a8373 -->
+<!-- naiwa-web 9cc08fc59552ade10cf452af54aa7fe7850739ebb768dbd2da84ca178b7f6590 -->
